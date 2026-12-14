@@ -1,0 +1,1841 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模型比价 · 88 站</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f7f7f5;--card:#fff;--line:#e6e6e1;--ink:#1a1a18;--sub:#6b6b64;
+  --accent:#1f6f4a;--accent-soft:#eaf5ef;--mark:#fff8e6;--marker:#c8961f;
+  --warn:#b3451f;--warn-soft:#fdf1ec;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101112;--card:#17181a;--line:#26282b;--ink:#ececea;--sub:#9a9c9f;
+  --accent:#5fd39b;--accent-soft:#152a20;--mark:#241f10;--marker:#e0b64a;
+  --warn:#ff9d7a;--warn-soft:#2a1a13}
+}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 64px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hd{max-width:1080px;margin:0 auto;padding:16px 16px 12px}
+h1{margin:0;font-size:19px;letter-spacing:.2px;font-weight:650}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{margin:4px 0 0;color:var(--sub);font-size:12.5px}
+.bar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+input[type=search],select{appearance:none;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);border-radius:10px;padding:9px 12px;font-size:13.5px;outline:none}
+input[type=search]{flex:1 1 220px;min-width:0}
+input[type=search]:focus,select:focus{border-color:var(--accent)}
+select{padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);
+  background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--sub);
+  border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;transition:.15s}
+.chip:hover{border-color:var(--accent);color:var(--ink)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.chip.on{color:#0d1a13}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;color:var(--sub);padding:8px 13px;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);
+  border-radius:10px;padding:8px 12px;font-size:12.5px;color:var(--sub);cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--accent);margin:0}
+.meta{color:var(--sub);font-size:12px;margin:18px 0 10px;display:flex;gap:10px;flex-wrap:wrap}
+.meta b{color:var(--ink);font-weight:600}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.gh{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);
+  cursor:pointer;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 94%,var(--bg)),var(--card))}
+.gh h2{margin:0;font-size:14.5px;font-weight:650;letter-spacing:.2px}
+.gh .n{margin-left:auto;color:var(--sub);font-size:12px;display:flex;gap:8px;align-items:center}
+.badge{background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:600}
+.rows{padding:4px 0}
+.row{display:grid;grid-template-columns:112px 1fr auto;gap:10px;align-items:baseline;
+  padding:9px 16px;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.row:first-child{border-top:0}
+.s{font-size:12.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c{font-size:13px;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.c s{text-decoration:none;color:var(--sub);font-size:11.5px;margin-left:6px}
+.p{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.p u{text-decoration:none;font-size:11px;color:var(--sub);margin-left:3px;font-family:inherit}
+.low{background:var(--mark)}
+.low .p{color:var(--marker);font-weight:700}
+.low .s::after{content:" ⭐";font-size:11px}
+.nil .p{color:var(--sub);font-family:inherit;font-size:12px}
+.hide{display:none}
+footer{color:var(--sub);font-size:11.5px;line-height:1.7;margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.empty{text-align:center;color:var(--sub);padding:52px 0;font-size:13px}
+@media(max-width:560px){.row{grid-template-columns:92px 1fr auto;gap:8px;padding:9px 12px}.gh{padding:12px}.hd{padding:14px 16px 10px}}
+
+/* ===== 置顶提示 ===== */
+.notice{
+  position:relative;border:1px solid var(--warn);background:var(--warn-soft);
+  border-radius:12px;padding:11px 13px;margin:0 0 12px;
+  box-shadow:0 1px 0 color-mix(in srgb,var(--warn) 25%,transparent) inset;
+}
+.nt-t{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--warn);letter-spacing:.2px}
+.nt-p{margin:0 0 7px;font-size:12.5px;line-height:1.62;color:var(--ink)}
+.nt-p strong{color:var(--warn);font-weight:700}
+.nt-btn{
+  display:inline-flex;align-items:center;gap:6px;margin-top:2px;
+  border:1px solid color-mix(in srgb,var(--warn) 55%,var(--line));background:var(--card);
+  color:var(--warn);border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:600;
+  cursor:not-allowed;opacity:.85;transition:.15s
+}
+.nt-btn.ok{cursor:pointer;opacity:1}
+.nt-btn.ok:hover{background:var(--warn);color:#fff;border-color:var(--warn)}
+.nt-sec{font-family:var(--mono);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header><div class="hd">
+
+  <!-- ===== 置顶强制阅读提示（20s 后才可折叠） ===== -->
+  <div id="notice" class="notice" role="region" aria-label="重要提示">
+    <p class="nt-t">⚠️ 重要提示（请先读完再折叠）</p>
+    <p class="nt-p">大部分中转站都是在<strong>未登入</strong>的情况下记录模型 / 分组 / 价格的，若发现找不到、对不上的情况，可能是中转站存在<strong>登入与未登入所看到的内容不相符</strong>的情况！例如狸猫：未登入显示模型 <strong>91</strong>，登入后显示模型 <strong>55</strong>。所以请<strong>以您看到的模型广场为准</strong>！</p>
+    <p class="nt-p">任何比价都请<strong>自行登入网站再确认一遍</strong>！未确认、试吃前<strong>切勿给任何中转站大额充值</strong>！</p>
+    <p class="nt-p">本比价网页没有<strong>「passion」「熊猫」「芯云」</strong>因为passion打不开该站的模型广场，熊猫标价和扣费有出入，芯云只有ds所以忽略不计</strong>。</p>
+    <button id="noticeBtn" class="nt-btn" type="button" disabled aria-live="polite">
+      请阅读 · 还剩 <span class="nt-sec" id="noticeSec">20</span>s 可折叠
+    </button>
+  </div>
+
+  <h1>模型比价 <em>· 88 站</em></h1>
+  <p class="sub">同一模型，各站价格一目了然。按次 = 每次调用；按量 = 每百万 tokens；生图 = 每张图。三种口径分开列、互不混排。</p>
+  <div class="bar">
+    <input id="q" type="search" placeholder="搜索模型 / 站点 / 渠道，如 argfreemium…" autocomplete="off">
+    <select id="sort">
+      <option value="p_asc">价格 低→高</option>
+      <option value="p_desc">价格 高→低</option>
+      <option value="sites">覆盖站点 多→少</option>
+      <option value="name">模型名 A→Z</option>
+    </select>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="bar" style="margin-top:8px">
+    <div class="seg" id="kseg">
+      <button data-k="all" class="on">全部</button>
+      <button data-k="c">按次</button>
+      <button data-k="m">按量</button>
+      <button data-k="g">生图</button>
+    </div>
+    <label class="toggle"><input type="checkbox" id="onlyLow">只看最低价</label>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <div class="meta" id="meta"></div>
+  <div id="list"></div>
+  <footer>
+    数据来源：链接分享者提供的88个中转站「模型广场」，由deepseek-v4-pro逐站翻页采集（2026-12-14）。<br>
+    口径说明：按次为每次调用价；按量为每百万 tokens 的「输入/输出」价；生图为每张图价。金额单位人民币元。<br>
+    各站充值比例已按你给的换算口径统一折算；「无」表示该站未提供此模型。价格为页面标价，实际扣费以站点为准。<br>
+    <strong>再次提醒：多数价格为「未登入」状态下采集，登入后可能变化（如狸猫 91 → 55）。请自行登入核对，试吃前切勿大额充值。</strong>
+  </footer>
+</div>
+
+<script>
+/* ===== 置顶提示：强制 20 秒后可折叠 ===== */
+(function(){
+  var box=document.getElementById('notice'),
+      btn=document.getElementById('noticeBtn'),
+      sec=document.getElementById('noticeSec'),
+      left=20;
+  sec.textContent=left;
+  var timer=setInterval(function(){
+    left--;
+    if(left>0){
+      sec.textContent=left;
+    }else{
+      clearInterval(timer);
+      sec.textContent='0';
+      btn.disabled=false;
+      btn.classList.add('ok');
+      btn.textContent='我已读完，折叠提示';
+      btn.addEventListener('click',function(){ box.classList.add('hide'); });
+    }
+  },1000);
+})();
+</script>
+
+<script>
+const SITES=["Piu酱","萨摩耶耶","狸猫","大胃王","大肘子","橘子汽水","幸运熊","舒芙蕾","聚梦","聚萌岛","南北绿豆","ModelMq","哈基米","Nanke","初恋","NodeX","白柚猫","星芽","茉莉冰茶","大米饭","龙族","rua","回声","语渡","艾莉丝","乌托邦","Stone","咪咪喵喵","初雪","玖时","玖观","晚晚舟","宅恋","沉默","橘子","雾隐","预言家","飞光","B1QS","刺猬","酒栈","梨叙","星港","奇异果","16z","小雨云","秋刀鱼","星河","布丁熊","长春叙","Sora","电子蝴蝶","小汐","芋头饭","忘忧","菠萝","千岛","甜橙派","幸福巷","信书","Nova","果酱Jammy","小黑小白汪","EE","芙卡","懒鱼","双子星","吾爱","波喵","悦","云彩","rbubu","启明星","鼠尾草","HHAPI","即享","少十元","棉花糖","阿拉丁","小鸡农场","月栖","AnAn","本初","LinkAI","空悲切","良心","Aven","好朋友"];
+const MODELS={P:"Gemini 3.1pro",F:"Gemini 3.8flash",A:"Gemini 4-argon",C:"Gemini 4-carbon",N:"Gemini 4-neon",H:"Gemini 4-hydrogen",O:"Claude 4-6",S:"Claude 5-5",D:"DeepSeek v4-pro",I2:"GPT生图2",I25:"GPT生图2.5",I26:"GPT生图2.6"};
+const ORDER=["P","F","A","C","N","H","O","S","D","I2","I25","I26"];
+const RAW=`0|P|c|0.06|ais
+0|F|c|0.023|ais·vip
+0|F|c|0.028|ais
+0|F|c|0.04|ais·svip
+0|A|c|0.15|ais
+0|A|c|0.16|Vt逆·Vt逆2
+0|C|c|0.12|ais
+0|C|c|0.25|Vt逆·Vt逆2
+0|H|c|0.025|rob
+0|H|c|0.031|ais
+0|N|c|0.10|rob
+0|S|c|0.15|kiro
+1|P|c|0.035|官逆三
+1|P|c|0.04|Ais4
+1|P|c|0.06|Ais5·Ep4·Ep5
+1|F|c|0.01|Ais6
+1|F|c|0.012|Ais1·Ais7
+1|F|c|0.018|Ais3·Ais4
+1|F|c|0.02|官逆三·Ais2
+1|F|c|0.022|Ais5
+1|A|c|0.06|Ais6
+1|A|c|0.07|官逆二·官逆三
+1|A|c|0.08|Ais2·Ais7·Ais8
+1|A|c|0.09|Ais4·Ep2
+1|A|c|0.1|Ep3·Vt/Ep1·Vt/Ep3·Ep5
+1|C|c|0.07|官逆一
+1|C|c|0.08|官逆三·Ais7
+1|C|c|0.1|Ep3·Ep5·Ep2·Vt/Ep3
+1|N|c|0.07|官逆一
+1|N|c|0.08|Ais4·Ais7·Ais8·Ep4
+1|N|c|0.1|Ep3·Ep5·Vt/Ep1·Vt/Ep3
+1|H|c|0.012|Ais6
+1|H|c|0.015|Ais1·Ais4
+1|H|c|0.018|Ais3
+1|O|c|0.25|Kiro
+1|S|c|0.25|Kiro
+1|I2|g|0.005|gpt-image-2
+1|I25|g|0.005|2.5·flare·sunburst
+1|I26|g|0.005|2.6·flare·sunburst
+2|P|c|0.02|As
+2|P|c|0.05|Ant·VT
+2|P|c|0.08|ent
+2|F|c|0.005|ais鹅
+2|F|c|0.006|官转鹅
+2|F|c|0.01|As·官转
+2|F|c|0.02|As2
+2|F|c|0.03|As
+2|F|c|0.035|VT
+2|A|c|0.02|鹅官逆high·low·medium
+2|A|c|0.043|ais鹅
+2|A|c|0.05|官逆·鹅ent
+2|A|c|0.073|Vt逆
+2|A|c|0.1|As·ent
+2|C|c|0.02|鹅官逆high·low·medium
+2|C|c|0.05|官逆·鹅ent
+2|C|c|0.073|Vt逆
+2|C|c|0.1|ent
+2|N|c|0.02|鹅官逆high·low·medium
+2|N|c|0.043|ais鹅
+2|N|c|0.073|Vt逆
+2|N|c|0.1|As·ent
+2|H|c|0.01|ais鹅
+2|H|c|0.02|As·鹅官逆high·medium
+2|H|c|0.073|Vt逆
+2|H|c|0.08|抗截断
+2|O|c|0.1|claude-opus-4-6
+2|D|m|0.6/2.5|deepseek-v4-pro
+2|I25|g|0.015|2.5-flare
+2|I2|g|0.06|gpt-image-2
+2|I26|g|0.015|2.6-flare·sunburst
+3|P|c|0.03|寿司官逆
+3|P|c|0.05|板栗ais·鸡尾酒特调
+3|F|c|0.024|寿司官逆
+3|F|c|0.03|鸡尾酒特调
+3|F|c|0.035|板栗ais
+3|A|c|0.055|寿司官逆
+3|A|c|0.08|鸡尾酒特调
+3|A|c|0.125|酥油茶ent·酥油茶-抗
+3|C|c|0.125|酥油茶ent·酥油茶-抗
+3|N|c|0.055|寿司官逆
+3|N|c|0.125|酥油茶ent·酥油茶-抗
+3|H|c|0.04|板栗ais
+3|H|c|0.045|鸡尾酒特调
+3|H|c|0.06|酥油茶ent
+3|O|c|0.3|牛肉堡kiro
+3|O|c|0.045|柠檬水自研
+3|S|c|0.3|牛肉堡kiro
+3|D|c|0.03|官/次
+3|I2|g|0.005|大白菜
+3|I2|g|0.02|生图
+3|I25|g|0.02|生图flare·sunburst
+3|I26|g|0.02|生图flare·sunburst
+4|P|c|0.06|按次preview
+4|P|c|0.07|Build
+4|P|c|0.11|Enterprise-1
+4|P|c|0.14|Enterprise-3
+4|F|c|0.035|按次flash
+4|F|c|0.04|Build
+4|F|c|0.08|Enterprise-1
+4|A|c|0.15|按次·Enterprise-2/3
+4|A|c|0.18|Build·Enterprise-1
+4|C|c|0.15|按次·Enterprise-3
+4|C|c|0.18|Build
+4|N|c|0.1|按次
+4|N|c|0.12|Build
+4|H|c|0.035|按次
+4|H|c|0.08|Build
+4|O|c|0.2|正价kiro sonnet
+4|O|c|0.3|正价kiro opus
+4|S|c|0.2|正价kiro sonnet
+4|S|c|0.35|正价kiro opus
+4|D|c|0.06|按次v4-pro
+4|I2|g|0.3|gpt-image-2
+4|I25|g|0.2|flare·sunburst
+4|I26|g|0.3|flare·sunburst
+5|P|c|0.045|薄荷奶绿
+5|P|c|0.06|草莓牛奶
+5|P|c|0.074|应急茉莉茶
+5|P|c|0.088|热红酒
+5|F|c|0.023|抹茶椰椰
+5|F|c|0.045|草莓牛奶·薄荷奶绿·威士忌酸
+5|F|c|0.058|热红酒
+5|A|c|0.075|薄荷奶绿
+5|A|c|0.08|草莓牛奶
+5|A|c|0.21|果粒橙
+5|C|c|0.08|草莓牛奶
+5|C|c|0.338|果粒橙
+5|N|c|0.08|草莓牛奶
+5|N|c|0.12|薄荷奶绿
+5|H|c|0.045|草莓牛奶
+5|H|c|0.05|薄荷奶绿
+5|O|c|0.33|羽衣甘蓝
+5|O|c|0.45|苹果苏打
+5|S|c|0.33|羽衣甘蓝
+6|P|c|0.075|官逆
+6|P|c|0.088|ais·ent
+6|F|c|0.055|ais稳
+6|F|c|0.066|防截·官逆
+6|A|c|0.12|ais稳
+6|A|c|0.18|防截·官逆
+6|C|c|0.07|官逆
+6|C|c|0.08|官逆2
+6|N|c|0.07|官逆
+6|H|c|0.06|ais稳
+6|H|c|0.08|防截
+6|O|c|3.5/17.5|kiro高缓 opus
+6|O|c|3/15|kiro高缓 sonnet
+6|D|m|1.35/4.05|deepseek-v4-pro
+6|I2|g|0.03|生图1k
+6|I25|g|0.03|生图sunburst
+6|I26|g|0.035|生图sunburst
+7|P|c|0.04|As逆
+7|P|c|0.05|官逆
+7|F|c|0.02|As逆
+7|F|c|0.025|官逆/as
+7|F|c|0.03|官逆
+7|A|c|0.06|As逆·官逆
+7|C|c|0.06|官逆
+7|N|c|0.06|官逆
+7|H|c|0.05|官逆
+7|O|c|0.24|个人kiro
+7|O|c|0.3|awsb逆
+7|S|c|0.24|个人kiro
+8|P|c|0.04|满血Ais
+8|P|c|0.043|ais
+8|F|c|0.02|抗截断
+8|F|c|0.03|ais
+8|A|c|0.06|按次
+8|A|c|0.08|按次
+8|C|c|0.06|按次
+8|N|c|0.06|按次
+8|H|c|0.035|按次
+8|O|c|0.13|K2个人·K个人
+8|O|c|0.19|K2个人·K3个人·k个人
+8|S|c|0.19|k个人
+8|I2|g|0.2|按次
+8|I25|g|0.2|按次
+8|I26|g|0.15|按次
+9|P|c|0.035|满血Ais low
+9|P|c|0.05|按次low
+9|F|c|0.015|按次high
+9|F|c|0.02|满血Ais high·tiered
+9|F|c|0.025|抗截断次
+9|A|c|0.05|满血Ais
+9|A|c|0.08|按次argon
+9|A|c|0.14|vertex次
+9|A|c|0.15|cursor
+9|C|c|0.06|按次
+9|N|c|0.08|按次
+9|H|c|0.03|满血Ais
+9|H|c|0.06|按次
+9|O|c|0.15|按次sonnet
+9|O|c|0.2|按次opus
+9|S|c|0.15|按次sonnet
+9|S|c|0.18|按次opus-low
+9|S|c|0.215|按次opus-high
+9|S|c|0.25|按次opus
+9|D|c|0.06|按次v4-pro
+9|I2|g|0.2|按次
+9|I25|g|0.2|按次
+9|I26|g|0.2|按次
+10|P|c|0.025|官逆C·B·A
+10|P|c|0.04|满血B·C·D·F抗·CodeB
+10|P|c|0.06|满血G·G-searching·测试
+10|F|c|0.0075|福利
+10|F|c|0.0125|满血F
+10|F|c|0.015|满血A
+10|F|c|0.025|满血B·C·G·官逆B
+10|A|c|0.025|福利
+10|A|c|0.03|满血C
+10|A|c|0.045|满血F
+10|A|c|0.06|满血A·G·官逆B·测试
+10|A|c|0.08|官逆
+10|C|c|0.025|福利
+10|C|c|0.03|满血C
+10|C|c|0.06|满血F·G·测试
+10|C|c|0.1|官逆
+10|N|c|0.025|福利
+10|N|c|0.03|满血C
+10|N|c|0.06|满血G·测试
+10|N|c|0.13|满血H
+10|H|c|0.0225|满血F
+10|H|c|0.025|福利·满血A
+10|H|c|0.03|满血C
+10|H|c|0.06|满血G·测试
+10|O|c|0.055|限时福利sonnet
+10|O|c|0.07|限时福利opus
+10|O|c|0.15|特价C opus
+10|O|c|0.3|特价D·E opus
+10|S|c|0.04|特价B
+10|S|c|0.07|限时福利opus
+10|S|c|0.15|特价C
+10|D|c|0.03|次
+10|I2|g|0.03|2-low
+10|I2|g|0.075|gpt-image-2
+10|I25|g|0.03|2.5-low
+10|I25|g|0.075|2.5·flare·sunburst
+10|I26|g|0.075|2.6
+11|P|c|0.0275|裸模型
+11|P|c|0.04|官逆low·medium·high
+11|P|c|0.043|ais·ais-thinking
+11|P|c|0.0715|vertex
+11|F|c|0.02|官逆low·medium
+11|F|c|0.03|ais
+11|F|c|0.035|AIS-
+11|F|c|0.0352|ais-tool
+11|F|c|0.038|vertex
+11|F|c|0.0396|ais全档
+11|F|c|0.0605|抗截断
+11|F|c|0.08|ENT
+11|F|c|0.088|GCP
+11|A|c|0.05|官逆low·medium·high
+11|A|c|0.0825|按次·按次2
+11|A|c|0.0935|ais·P
+11|A|c|0.12|AS·AIS-·ENT·argon-search
+11|A|c|0.1485|GCP
+11|C|c|0.05|官逆high·medium·low
+11|C|c|0.13|ENT
+11|C|c|0.15|按次·GCP
+11|N|c|0.05|官逆high·medium·low
+11|N|c|0.11|ais·按次
+11|N|c|0.12|GCP·GCP-search·AIS-·ENT
+11|H|c|0.035|官逆
+11|H|c|0.05|官逆high·medium·low
+11|H|c|0.055|ais·AIS-·hydrogen-ais
+11|H|c|0.0825|按次
+11|H|c|0.0935|GCP·GCP-search
+11|O|c|0.35|按次opus
+11|S|c|0.35|按次opus
+11|D|c|0.0385|按次
+12|P|c|0.025|官逆·官逆B·官逆C·满血A
+12|P|c|0.04|满血B·C·D·F抗·CodeB
+12|P|c|0.06|满血G·G-searching·测试
+12|P|c|0.1|满血H
+12|F|c|0.0125|满血F
+12|F|c|0.015|满血A
+12|F|c|0.025|满血C·G·官逆B
+12|A|c|0.025|福利
+12|A|c|0.03|满血C
+12|A|c|0.045|满血F
+12|A|c|0.06|满血A·G·官逆B·测试
+12|A|c|0.08|官逆
+12|C|c|0.025|福利
+12|C|c|0.03|满血C
+12|C|c|0.06|满血F·G·测试
+12|C|c|0.1|官逆
+12|N|c|0.025|福利
+12|N|c|0.03|满血C
+12|N|c|0.06|满血G·测试
+12|H|c|0.0225|满血F
+12|H|c|0.025|福利·满血A
+12|H|c|0.03|满血C
+12|H|c|0.06|满血G·测试
+12|O|c|0.07|限时福利opus
+12|O|c|0.15|特价C opus
+12|S|c|0.04|特价B
+12|S|c|0.07|限时福利opus
+12|D|c|0.03|次
+12|I2|g|0.03|2-low
+12|I25|g|0.03|2.5-low
+12|I26|g|0.075|2.6
+13|P|m|2/12|gemini-3.1-pro
+13|F|m|2/9|3.8-flash:pool
+13|A|m|0|无
+13|C|m|6/30|4-carbon
+13|N|m|10/50|4-neon
+13|H|m|5/20|4-hydrogen
+13|O|m|10/70|opus-4-6:pool
+13|S|m|4/10|sonnet-5-5:pool
+13|D|m|4/10|破甲v4-pro
+13|I2|g|0.1|gpt-image-2
+14|P|c|0.05|裸模型
+14|F|c|0.04|抗截断
+14|F|c|0.5/2.5|海盐按量
+14|A|c|0.08|官逆
+14|A|c|0.16|Cursor
+14|C|c|0.08|官逆
+14|C|c|0.16|Cursor
+14|N|c|0.08|官逆
+14|N|c|0.2|Cursor
+14|H|c|0.06|抗截断
+14|H|c|0.1|Cursor
+14|O|c|0.06|活动k opus
+14|O|c|0.2|claude-opus-4.6
+14|S|c|0.06|活动k opus
+14|S|c|0.2|claude-opus-5.5
+14|D|c|0.03|v4-pro-0813
+14|I2|g|0.05|生图
+14|I25|g|0.05|生图
+14|I26|g|0.05|生图
+15|P|c|0.08|官逆
+15|P|c|0.12|ais·Vertex
+15|F|c|0.05|官逆·ais
+15|F|c|0.06|企业·anti
+15|A|c|0.08|官逆
+15|A|c|0.14|企业·ais
+15|A|c|0.25|Vertex
+15|C|c|0.1|官逆
+15|C|c|0.14|ais
+15|C|c|0.2|Vt逆·anti·企业
+15|N|c|0.08|官逆
+15|N|c|0.14|ais
+15|N|c|0.16|抗截断·企业
+15|H|c|0.04|官逆
+15|H|c|0.06|抗截断
+15|H|c|0.08|ais·anti
+15|O|c|0.26|Kiro opus
+15|O|c|0.26|Kiro sonnet
+15|O|c|0.8|AWS opus
+15|S|c|0.26|Kiro opus
+15|S|c|0.8|AWS opus
+15|D|c|0.06|deepseek-v4-pro
+15|I2|g|0.2|gpt-image-2
+15|I25|g|0.2|gpt-image-2.5
+15|I26|g|0.2|flare·sunburst
+16|P|c|0.03|官逆
+16|P|c|0.05|裸模型
+16|F|c|0.008|福利
+16|F|c|0.02|ais·按次
+16|F|c|0.025|As抗截断
+16|A|c|0.06|福利
+16|A|c|0.12|ais
+16|C|c|0.06|福利
+16|C|c|0.15|按次
+16|N|c|0.06|福利
+16|N|c|0.1|ais
+16|H|c|0.025|ais
+16|H|c|0.1|抗截断
+16|O|c|0.12|按次opus
+16|O|c|0.8/3|按量opus
+16|S|c|0.8/4|按量正价kiro
+17|P|c|0.06|自营PG-抗截
+17|P|m|0.6/3.6|外接按量
+17|F|c|0.04|自营PG-抗截
+17|A|c|0.06|自营PG-抗截
+17|C|c|0.06|自营PG-抗截
+17|N|c|0.06|自营PG-抗截
+17|H|c|0.04|自营PG-抗截
+17|O|c|0.06|芽 opus
+17|O|c|0.18|星满血 sonnet
+17|O|c|0.24|星满血 opus
+17|S|c|0.06|芽 opus
+17|S|c|0.18|星满血 sonnet
+17|S|c|0.24|星满血 opus
+17|D|m|1.35/4.05|deepseek-v4-pro
+17|I25|g|0.03|2.5-flare·sunburst
+17|I26|g|0.03|2.6-flare·sunburst
+18|P|c|0.05|官逆
+18|P|c|0.06|企业cli
+18|P|c|0.08|山茶·水仙PG抗截·百香果Ais逆
+18|F|c|0.025|官逆
+18|F|c|0.03|企业cli·酸梅·百香果
+18|F|c|0.035|官逆抗截·昙花Ent
+18|F|c|0.04|水仙PG抗截
+18|A|c|0.08|官逆tools
+18|A|c|0.12|海棠按次
+18|A|c|0.14|水仙PG抗截
+18|A|c|0.2|芒果VT逆·山茶·铃兰
+18|C|c|0.08|官逆tools
+18|C|c|0.12|海棠按次
+18|C|c|0.15|酸梅ag·昙花Ent
+18|N|c|0.08|官逆tools
+18|N|c|0.12|水仙PG·海棠
+18|H|c|0.025|蓝莓按次
+18|H|c|0.04|官逆tools
+18|H|c|0.08|水仙PG抗截
+18|O|c|0.08|claude-opus-4.6次
+18|S|c|0.08|claude-opus-5-5次
+18|D|c|0.03|deepseek-v4-pro
+18|I2|g|0.2|gpt-image-2
+18|I25|g|0.04|2.5-flare·特-sunburst-1k
+18|I26|g|0.04|2.6-flare·sunburst
+19|P|c|0.05|官逆
+19|P|c|0.055|AS
+19|F|c|0.023|官逆
+19|F|c|0.03|AS逆2
+19|F|c|0.035|AS逆·抗截断as
+19|A|c|0.065|官逆
+19|A|c|0.1|AS·抗截断as
+19|A|c|0.135|EP·EP2
+19|C|c|0.065|官逆
+19|C|c|0.1|快速ver正
+19|C|c|0.165|EP·EP2·ver逆
+19|N|c|0.058|官逆
+19|N|c|0.08|AS
+19|N|c|0.12|EP·ver逆
+19|H|c|0.05|官逆
+19|H|c|0.055|抗截断as
+19|H|c|0.1|快速ver正·EP·as正
+19|O|c|0.26|kiro opus-4-6
+19|O|c|0.4|次AWS opus
+19|S|c|0.26|kiro opus-5-5
+20|P|c|0.055|酒德麻衣sr
+20|P|c|0.08|叶胜
+20|P|c|0.09|酒德亚纪sr
+20|F|c|0.025|酒德麻衣sr
+20|F|c|0.035|酒德亚纪sr
+20|F|c|0.065|叶胜
+20|A|c|0.07|酒德麻衣sr
+20|A|c|0.09|酒德亚纪sr
+20|A|c|0.12|酒德亚纪
+20|C|c|0.12|酒德亚纪
+20|C|c|0.23|酒德麻衣
+20|N|c|0.09|酒德亚纪sr
+20|H|c|0.05|酒德亚纪sr·酒德麻衣sr
+20|H|c|0.08|酒德亚纪
+20|O|c|0.18|薯片opus
+20|O|c|0.22|路明非opus
+20|S|c|0.22|路明非opus
+20|D|c|0.06|芬格尔
+21|P|c|0.06|按次gemini-3.1-pro
+20|I2|g|0.02|gpt-image-2
+21|P|c|0.07|按次preview
+21|F|c|0.025|🍮仓鼠
+21|F|c|0.06|按次
+21|A|c|0.06|按次argon
+21|C|c|0.06|按次carbon
+21|N|c|0.08|按次neon
+21|H|c|0.06|按次hydrogen
+21|O|c|0.02|按次-低opus
+21|O|c|0.06|按次opus
+21|S|c|0.02|按次-低opus
+21|S|c|0.06|按次opus
+21|D|c|0.03|按次v4-pro
+21|I2|g|0.02|gpt-image-2
+21|I2|g|0.04|24k
+21|I25|g|0.02|2.5·flare·sunburst
+21|I26|g|0.02|2.6·flare·sunburst
+22|P|m|8/8|量VT
+22|F|c|0.02|官逆·官逆抗截·流抗官逆
+22|A|c|0.1|抗截断官逆
+22|A|c|0.2|AIS·抗截断AIS
+22|C|c|0.4|官逆·官逆抗截·流抗官逆
+22|N|c|0.15|官逆·官逆抗截·流抗官逆
+22|H|c|0.035|官逆·官逆抗截·流抗官逆
+22|O|c|0.18|kiro次 sonnet
+22|O|c|0.26|kiro次 opus
+22|O|m|5/25|量kiro opus
+22|S|c|0.18|kiro次 sonnet
+22|S|c|0.26|kiro次 opus
+22|D|c|0.03|按次v4-pro
+22|I2|g|0.03|超分
+22|I25|g|0.03|超分
+22|I26|g|0.03|超分
+23|P|c|0.095|次福利
+23|F|c|0.035|次福利
+23|F|c|0.045|抗阻断
+23|A|c|0.13|次
+23|A|c|0.18|抗阻断
+23|C|c|0.25|Ultra
+23|N|c|0.138|次
+23|N|c|0.158|抗阻断
+23|N|c|0.195|Ultra
+23|H|c|0.048|次福利
+23|H|c|0.078|抗阻断
+23|H|c|0.095|Ultra
+23|D|c|0.048|deepseek-v4-pro
+23|I2|g|0.148|gpt-image-2
+23|I25|g|0.158|2.5·flare·sunburst
+23|I26|g|0.168|2.6·flare·sunburst
+24|P|c|0.1|按次preview-once
+24|P|m|1/6|量稳定
+24|F|c|0.016|按次once
+24|A|c|0.16|按次once
+24|A|m|2/10|量稳定
+24|C|c|0.32|按次once
+24|C|m|2/10|量稳定
+24|N|c|0.12|按次once
+24|N|m|1.5/7.5|量稳定
+24|H|c|0.028|按次once
+24|H|m|0.495/2.475|量特惠
+24|O|c|0.06|按次sonnet-4-6-once
+24|O|m|0.5/2.5|量特惠opus
+24|D|m|1.08/3.24|量稳定
+25|P|c|0.068|熊猫A
+25|F|c|0.08|裸模型
+25|F|m|1.6425/8.2125|原生按量
+25|A|c|0.375|原生·月光笺
+25|A|c|0.45|企业专线
+25|C|c|0.65|原生
+25|N|c|无|
+25|H|c|0.27|原生·月光笺
+25|D|c|0.02|原生·白芷·栀子·知音
+26|P|c|0.03|次官逆
+26|P|c|0.05|次AIS
+26|F|c|0.012|次官逆
+26|F|c|0.02|次AIS抗截·AIS
+26|F|c|0.03|次EP
+26|A|c|0.06|次官逆
+26|A|c|0.1|次AIS抗截·AIS·EP
+26|C|c|0.06|次官逆
+26|C|c|0.1|次AIS抗截·AIS
+26|N|c|0.06|次官逆
+26|N|c|0.07|次AIS抗截·AIS
+26|H|c|0.02|次AIS抗截
+26|H|c|0.03|次官逆
+26|O|c|0.03|Kiro sonnet-4-6
+26|O|c|0.06|Kiro opus-4-6
+26|S|c|0.008|Kiro haiku-5-5
+26|S|c|0.03|Kiro sonnet-5-5
+26|S|c|0.06|Kiro opus-5-5
+26|D|m|1.8/5.4|deepseek-v4-pro
+26|I2|g|0.03|gpt-image-2
+26|I25|g|0.05|2.5·sunburst
+26|I26|g|0.07|2.6·flare·sunburst
+27|P|c|0.035|官逆三preview
+27|P|c|0.04|Ais4
+27|P|c|0.06|Ais5·Ep4·Ep5
+27|F|c|0.01|Ais6
+27|F|c|0.012|Ais1·Ais7
+27|F|c|0.02|官逆三·Ais2
+27|A|c|0.06|Ais6
+27|A|c|0.07|官逆二·官逆三
+27|A|c|0.08|Ais2·Ais7·Ais8
+27|C|c|0.07|官逆一
+27|C|c|0.08|官逆三·Ais7
+27|N|c|0.07|官逆一
+27|N|c|0.08|Ais4·Ais7·Ais8
+27|H|c|0.012|Ais6
+27|H|c|0.015|Ais1·Ais4
+27|O|c|0.25|Kiro
+27|S|c|0.25|Kiro
+28|P|c|无|
+28|F|c|0.05|反重力·官逆high·ais
+28|F|c|0.06|As逆
+28|F|c|0.07|活动抗截断
+28|A|c|0.08|裸argon·活动官逆
+28|A|c|0.1|官逆high
+28|A|c|0.15|活动抗截断vt·活动E
+28|C|c|0.12|官逆high
+28|C|c|0.16|活动E·Vt逆
+28|N|c|0.12|Vt逆
+28|N|c|0.15|E
+28|H|c|0.1|Vt逆
+28|H|c|0.15|E·PG
+28|O|c|0.8|Kr4
+28|O|m|7/40|满血
+28|O|m|8/50|抗截断量
+28|S|c|0.8|Kr4
+28|S|c|0.9|薄甲逆
+28|D|c|无|
+28|I25|g|0.15|gpt-image-2.5
+29|P|c|0.055|满血preview
+29|P|c|0.065|ais逆preview
+29|F|c|0.025|PG2逆
+29|F|c|0.028|PG逆
+29|F|c|0.032|满血
+29|A|c|0.09|E-促销·Vertex AI Express
+29|A|c|0.095|满血·ais逆
+29|C|c|0.09|E-促销·Vertex
+29|C|c|0.16|企业E·企业EP
+29|N|c|0.05|Vertex AI Express
+29|N|c|0.09|E-促销
+29|N|c|0.095|满血·ais逆
+29|H|c|0.025|PG2逆
+29|H|c|0.038|满血
+29|H|c|0.045|Vertex
+29|O|c|0.15|k个人sonnet
+29|O|c|0.198|k个人opus
+29|O|c|0.53|福利满血官key
+29|S|c|0.198|k个人opus
+29|S|c|0.53|福利满血官key
+30|P|c|0.065|Anti
+30|F|c|0.04|Ais
+30|A|c|0.079|Ais
+30|C|c|0.085|Anti·Ais
+30|N|c|0.079|Anti
+30|H|c|0.079|Anti·Ais
+30|O|c|0.07|Kiro sonnet
+30|O|c|0.08|Kiro opus
+30|S|c|0.07|Kiro sonnet
+30|S|c|0.08|Kiro opus
+31|P|c|0.08|便宜组
+31|P|c|0.1|稳定组
+31|F|c|0.02|便宜组
+31|F|c|0.04|稳定组·抗截断组
+31|A|c|0.2|便宜组·抗截断组
+31|A|c|0.4|稳定组
+31|C|c|0.2|便宜组·抗截断组
+31|C|c|0.4|稳定组
+31|N|c|0.3|稳定组
+31|N|c|0.35|抗截断组
+31|H|c|0.08|便宜组
+31|H|c|0.1|抗截断组
+31|H|c|0.15|稳定组
+31|O|c|0.12|claude优惠组
+31|S|c|0.12|claude优惠组
+31|S|c|0.2|特色晚晚舟
+31|D|c|0.01|deepseek按次
+31|I2|g|0.15|生图组
+31|I25|g|0.15|生图组
+31|I26|g|0.15|生图组
+32|P|c|0.03|逆哆preview-low·high
+32|P|c|0.04|s叶preview
+32|P|c|0.05|逆冰preview-high·s米
+32|F|c|0.02|逆冰high·逆哆·自营
+32|F|c|0.03|a米·s怪·s米·s叶
+32|A|c|0.04|逆哆·逆哆low
+32|A|c|0.06|逆冰high
+32|A|c|0.08|s叶
+32|A|c|0.12|s非·s怪·v新
+32|C|c|0.03|逆哆low
+32|C|c|0.06|逆冰high
+32|C|c|0.08|s叶
+32|N|c|0.03|逆哆low
+32|N|c|0.08|s叶
+32|N|c|0.12|s非·s怪·v新
+32|H|c|0|公益
+32|H|c|0.02|自营·s非
+32|H|c|0.03|s怪·s叶
+32|O|c|0.06|k怪sonnet
+32|O|c|0.07|报用鹿opus
+32|O|c|0.09|k怪opus
+32|S|c|0.06|k怪sonnet
+32|S|c|0.09|k怪opus
+32|D|c|0.02|怪·L
+32|I2|g|0.02|逆 2-1k
+32|I2|g|0.08|米 gpt-image-2
+32|I25|g|0.02|逆flare·sunburst
+32|I26|g|0.02|逆2.6·flare·sunburst
+33|P|c|0.003|官逆
+32|P|c|0.02|官逆high·low
+32|F|c|0.012|官逆
+33|F|c|0.02|官逆high
+33|F|c|0.03|官逆low·pg·pg测试
+33|A|c|0.03|官逆high·low
+33|A|c|0.035|官逆argon
+33|A|c|0.06|argon-pg
+33|A|c|0.08|pg·enterprise
+33|C|c|0.03|官逆high·low
+33|C|c|0.08|pg·enterprise
+33|C|c|0.12|carbon-pg
+33|N|c|0.03|官逆high·low
+33|N|c|0.05|neon-pg
+33|N|c|0.08|pg·enterprise
+33|H|c|0.03|官逆high·low
+33|H|c|0.05|hydrogen-pg
+33|H|c|0.06|enterprise
+33|O|c|0.22|CP opus-4-6
+33|O|c|0.35|kiro2 opus-4.6
+33|S|c|0.22|CP opus-5-5
+33|S|c|0.35|kiro2 opus-5
+33|D|m|0.3/0.6|deepseek-v4-pro
+33|I2|g|0.06|超分gpt-image-2
+33|I25|g|0.06|超分2.5
+33|I26|g|0.05|超分2.6
+34|P|c|0.03|官逆gemini-3.1-pro
+33|P|c|0.05|AS·AS假流
+33|P|c|0.065|抗截AS
+34|F|c|0.024|官逆
+34|F|c|0.03|AS逆
+34|F|c|0.035|抗截断as
+34|A|c|0.065|官逆
+34|A|c|0.1|AS·抗截断as
+34|C|c|0.065|官逆
+34|C|c|0.165|EP·ver逆
+34|N|c|0.058|官逆
+34|N|c|0.12|EP·ver逆
+34|H|c|0.05|官逆
+34|H|c|0.055|抗截断as
+34|O|c|0.26|kiro opus-4-6
+34|O|c|0.4|次AWS
+34|S|c|0.26|kiro opus-5-5
+34|D|c|0.06|芬格尔
+34|I2|g|0.02|gpt-image-2
+35|P|c|0.025|ant high·low
+34|P|c|0.045|c2·裸模型
+34|P|c|0.05|pg
+35|F|c|0.025|ant high·low·pg
+35|A|c|0.11|enterprise·E
+35|A|c|0.12|aistudio
+35|A|c|0.13|vertex逆
+35|C|c|0.11|enterprise·E
+35|N|c|0.09|pg
+35|H|c|0.03|pg
+35|H|c|0.07|aistudio
+35|O|c|0.07|满血kiro opus-4-6
+35|O|c|0.07|满血kiro sonnet
+35|S|c|0.05|满血kiro sonnet-5-5
+35|S|c|0.08|满血kiro opus-5-5
+35|D|c|0.032|v4-pro-0813
+36|P|c|0.024|ver次preview
+36|P|c|0.03|官逆3.1-pro
+36|P|c|0.1|pla preview
+36|F|c|0.02|ver次
+36|F|c|0.03|官逆
+36|F|c|0.04|pla·pla-search
+36|A|c|0.03|ver次
+36|A|c|0.05|官逆
+36|A|c|0.14|pla·enterprise
+36|C|c|0.06|ver次
+36|C|c|0.12|官逆
+36|C|c|0.14|enterprise
+36|N|c|0.03|ver次
+36|N|c|0.12|官逆·pla
+36|N|c|0.14|enterprise
+36|H|c|0.03|ver次
+36|H|c|0.04|pla·pla-search
+36|H|c|0.14|enterprise
+36|O|c|0.08|薄甲逆sonnet
+36|O|c|0.25|aws逆opus
+36|S|c|0.4|薄甲逆opus
+36|D|m|1.8/5.4|v4-pro-0813
+36|I2|g|0.06|gpt-image-2
+36|I25|g|0.06|2.5-flare·sunburst
+36|I26|g|0.06|2.6
+37|P|c|0.05|次2
+37|P|c|0.1|次1 preview
+37|F|c|0.02|福利
+37|F|c|0.03|按次·咏絮·aistudio
+37|F|c|0.03|按次-抗截断·咏絮-抗截断
+37|A|c|0.08|福利
+37|A|c|0.15|次2·enterprise·Vertex
+37|A|c|0.2|cursor·按次
+37|C|c|0.08|福利
+37|C|c|0.18|enterprise
+37|C|c|0.25|按次·次2
+37|N|c|0.08|福利
+37|N|c|0.15|enterprise·Vertex
+37|H|c|0.03|福利
+37|H|c|0.05|次2
+37|H|c|0.06|浣花·浣花-抗截断
+37|O|c|0.1|0.10次 sonnet-4-6
+37|O|c|0.6|按次opus-thinking
+37|S|c|0.1|0.10次 sonnet-5-5
+37|S|c|0.12|AWS Quick opus
+37|D|c|0.05|按次0813
+37|I2|g|0.03|gpt-image-2
+37|I2|g|0.05|2-1k
+37|I25|g|0.05|2.5·sunburst
+37|I25|g|0.08|2k·4k档
+37|I26|g|0.05|2.6·sunburst
+37|I26|g|0.08|2k·4k档
+38|P|c|0.025|官逆
+38|P|c|0.04|官逆high·low
+38|P|c|0.05|pg
+38|F|c|0.018|官逆
+38|F|c|0.025|As逆
+38|F|c|0.05|正
+38|A|c|0.05|官逆
+38|A|c|0.075|As逆
+38|C|c|0.05|官逆
+38|C|c|0.08|Vt逆
+38|N|c|0.075|As逆
+38|H|c|0.042|官逆
+38|O|c|0.1|Ab逆opus
+38|O|c|0.25|Kr4
+38|O|c|0.32|Kr5
+38|S|c|0.25|Kr4
+38|S|c|0.6|Aws特
+38|D|c|0.06|deepseek-v4-pro
+38|I2|g|0.05|刺猬画笔
+38|I25|g|0.06|刺猬画笔
+39|P|c|0.03|官逆速刷
+39|P|c|0.04|官逆测试·官逆2
+39|P|c|0.06|ais3·官逆preview·build
+39|P|c|0.08|ais2·VT·VT2
+39|F|c|0.006|WY·WY公益
+39|F|c|0.012|官逆速刷
+39|F|c|0.02|官逆2
+39|F|c|0.03|官逆速刷·ais3
+39|A|c|0.04|官逆测试·官逆2
+39|A|c|0.05|官逆速刷
+39|A|c|0.08|官逆·官逆2high
+39|A|c|0.12|Vt逆·VT·ep2·enp2
+39|C|c|0.04|官逆测试
+39|C|c|0.05|官逆速刷
+39|C|c|0.08|官逆2high
+39|C|c|0.12|Vt逆·P
+39|N|c|0.04|官逆测试
+39|N|c|0.05|官逆速刷
+39|N|c|0.1|Vt逆·ais3
+39|H|c|0.024|ais逆测试
+39|H|c|0.03|官逆·官逆2·低价速刷
+39|H|c|0.05|ais
+39|O|c|0.066|KF速刷
+39|O|c|0.09|K
+39|S|c|0.066|KF速刷
+39|S|c|0.09|K
+39|D|c|0.006|WY公益
+39|D|c|0.03|deepseek-v4-pro
+39|I2|g|1|生图
+39|I25|g|1|生图
+39|I26|g|1|生图
+40|P|c|0.05|官逆preview
+40|P|m|0.6/3.6|外接按量
+40|F|c|0.03|as逆·官逆·ASY
+40|A|c|0.08|官逆
+40|A|c|0.125|FO·ASY·AST
+40|C|c|0.09|官逆
+40|C|c|0.15|GC·GS
+40|N|c|0.1|AW
+40|N|c|0.125|AST·YE·MT
+40|H|c|0.05|YA·TE·Fo
+40|O|m|按量|claude-opus-4-6
+40|S|m|按量|claude-sonnet-5-5
+41|P|c|0.05|官逆preview·preview-ep-times
+41|F|c|0.03|as逆·官逆·ASY
+41|F|c|0.04|S
+41|A|c|0.08|官逆
+41|A|c|0.12|YA
+41|A|c|0.125|FO·ASY·AST
+41|C|c|0.09|官逆
+41|C|c|0.12|YA
+41|C|c|0.15|GC·GS
+41|N|c|0.1|AW
+41|N|c|0.125|AST·YE·MT
+41|H|c|0.05|YA·TE·Fo
+41|O|m|按量|claude-opus-4-6
+41|S|m|按量|claude-sonnet-5-5
+42|P|c|0.03|土次preview
+42|P|c|0.1|薯次·冰次
+42|F|c|0.04|土次
+42|F|c|0.08|冰次·山次
+42|A|c|0.1|薯次
+42|A|c|0.15|冰次·山次
+42|C|c|0.1|薯次
+42|C|c|0.15|土次
+42|N|c|0.1|薯次
+42|N|c|0.15|山次
+42|H|c|0.1|薯次
+42|H|c|0.15|土次
+42|O|c|0.1|薯次opus-4-6
+42|O|c|0.15|山次opus
+42|S|c|0.1|薯次opus-5-5
+42|S|c|0.15|山次opus
+42|I2|g|0.02|gpt-image-2
+42|I25|g|0.02|flare·sunburst
+42|I26|g|0.02|flare·sunburst
+43|P|c|0.09|as-pg·as-pg-抗截断
+42|P|c|0.1|ep按次
+43|F|c|0.03|1000k按次·as-pg·抗截断
+43|A|c|0.16|ep按次
+43|A|c|0.18|as-pg·抗截断
+43|C|c|0.18|ep按次
+43|C|c|0.24|as-pg·抗截断
+43|N|c|0.16|ep按次
+43|N|c|0.18|as-pg·抗截断
+43|H|c|0.06|as-pg·抗截断
+43|O|c|0.1|k-逆向按次-8k opus
+43|O|c|0.8|AWS opus
+43|S|c|0.1|k-逆向按次-8k opus
+43|I2|g|0.08|gpt-image-2
+43|I25|g|0.08|gpt-image-2.5
+43|I26|g|0.08|gpt-image-2.6
+44|P|c|0.08|按次ais preview
+44|P|c|0.05|官逆3.1-pro
+44|P|c|0.07|按次GCP·vertex3
+44|F|c|0.025|按次ais2
+44|F|c|0.03|官逆·官逆2·抗截断·ais抗截断
+44|F|c|0.035|按次ais·pg抗截断
+44|A|c|0.09|按次ais·ais2
+44|A|c|0.095|企业GCP2
+44|A|c|0.12|抗截断
+44|A|c|0.14|企业GCP3·ais抗截断
+44|C|c|0.12|按次ais2
+44|C|c|0.13|企业GCP2
+44|C|c|0.16|抗截断
+44|N|c|0.06|官逆2high
+44|N|c|0.12|按次ais2
+44|N|c|0.13|企业GCP·抗截断·反重力抗截断
+44|H|c|0.04|按次ais·ais2·pg抗截断
+44|H|c|0.05|抗截断·按次agy1
+44|H|c|0.06|官逆·官逆2high
+44|O|c|0.085|按次K6 sonnet
+44|O|c|0.16|按次K1 opus
+44|O|c|0.18|按次K6 opus
+44|S|c|0.085|按次K6 sonnet
+44|S|c|0.14|按次K2 opus
+44|S|c|0.18|按次K6 opus
+44|D|c|0.05|正向deepseek1
+44|I2|g|0.013|出图gpt3 2.5-cf
+44|I2|g|0.015|出图gpt4
+44|I25|g|0.015|出图gpt4
+44|I26|g|0.015|出图gpt4
+45|P|c|0.02|3.1-pro·preview-thinking
+45|P|c|0.036|企业preview·high
+45|F|c|0.015|low·high
+45|A|c|0.1|外商
+45|A|c|0.13|稳定
+45|C|c|0.15|稳定
+45|O|c|0.1|外商opus
+45|O|c|0.15|CC opus
+45|S|c|0.01|AWS sonnet
+45|S|c|0.03|AWS opus
+45|S|c|0.1|外商opus
+45|D|c|0.012|deepseek-v4-pro
+45|D|c|0.015|破限deepseek-v4-pro
+46|P|c|0.05|官逆preview
+46|P|c|0.07|备aspg preview
+46|P|c|0.088|as·aspg preview
+46|F|c|0.018|aspg
+46|F|c|0.02|备aspg
+46|F|c|0.04|官逆
+46|F|c|0.06|官混
+46|A|c|0.07|官逆
+46|A|c|0.28|as逆
+46|C|c|0.07|官逆
+46|N|c|0.04|官逆
+46|N|c|0.09|aspg
+46|H|c|0.04|官逆
+46|H|c|0.3|备aspg
+46|O|c|0.188|kiro sonnet
+46|O|c|0.288|kiro opus
+46|S|c|0.188|kiro sonnet-5
+46|S|c|0.288|kiro opus-5-5
+46|D|c|0.028|官逆v4-pro
+47|P|c|0.006|官逆3.1-pro-thinking
+47|P|c|0.08|特价preview
+47|F|c|0.01|速刷pg·抗截断
+47|F|c|0.05|新ais
+47|F|c|0.08|aspg
+47|A|c|0.006|官逆
+47|A|c|0.1|新ais
+47|C|c|0.006|官逆
+47|C|c|0.13|特价
+47|N|c|0.03|抗截断
+47|H|c|0.01|速刷pg
+47|H|c|0.1|新ais
+47|O|c|0.07|k麻薯opus
+47|O|c|0.26|稳定kiro opus
+47|S|c|0.08|k麻薯opus-5-5
+47|S|c|0.26|稳定kiro opus-5-5
+47|I25|g|0.02|2.5-sunburst
+47|I26|g|0.02|2.6
+48|P|c|0.04|M preview
+48|F|c|0.008|M high
+48|F|c|0.03|ais
+48|A|c|0.055|M
+48|C|c|0.055|M
+48|N|c|0.055|M
+48|H|c|0.05|按次
+48|O|c|0.12|opus-4-6次
+48|S|c|0.12|opus-5-5次
+48|D|m|2/4|v4-pro-0813
+48|I2|g|0.05|gpt-image-2
+48|I25|g|0.05|flare·sunburst
+48|I26|g|0.05|flare·sunburst
+49|P|c|0.024|ver次preview
+49|P|c|0.05|裸模型
+49|F|c|0.018|按次
+49|F|c|0.025|ais·vertex
+49|A|c|0.1|裸模型·ais·特调
+49|A|c|0.15|裸模型·vertex逆·ep
+49|C|c|0.12|裸模型·特调
+49|C|c|0.2|裸模型·vertex
+49|N|c|0.09|GCP·按次
+49|H|c|0.02|裸模型·特调
+49|H|c|0.03|裸模型
+49|O|c|0.095|opus-4-6-hqb
+49|O|c|0.2|awsb
+49|O|c|0.26|裸模型
+49|S|c|0.05|AWSq
+49|S|c|0.1|aws逆
+49|S|c|0.26|裸模型
+49|D|c|0.015|deepseek-v4-pro-t
+49|I2|g|0.04|gpt-image-2
+49|I25|g|0.07|2.5-flare
+49|I26|g|0.04|2.6
+50|P|c|0.03|times preview
+50|F|c|0.03|裸模型·compat
+50|F|c|0.035|high·high-search
+50|A|c|0.1|high-k
+50|A|c|0.12|裸模型·fake·σ
+50|A|c|0.13|high·st·tool
+50|C|c|0.19|vertex-j·vertex-r
+50|N|c|0.09|裸模型
+50|N|c|0.1|search·st·xhigh
+50|H|c|0.035|裸模型·tool
+50|H|c|0.04|high·st·temp
+50|O|c|0.23|claude-opus-4-6-b
+50|O|c|0.38|claude-opus-4-6
+50|S|c|0.25|claude-opus-5-5-b
+50|S|c|0.38|claude-opus-5-5
+50|I25|g|0.12|flare·sunburst
+50|I26|g|0.13|2k
+51|P|c|0.1|按次preview-once
+51|F|c|0.016|按次once
+51|A|c|0.16|按次once
+51|C|c|0.32|按次once
+51|N|c|0.12|按次once
+51|H|c|0.028|按次once
+51|O|c|0.06|按次sonnet-once
+51|S|m|按量|claude-opus-5-5
+52|P|c|0.025|官逆3.1-pro
+52|P|c|0.033|E preview
+52|F|c|0.008|vertex快速
+52|F|c|0.013|官逆
+52|F|c|0.025|pg测试
+52|A|c|0.025|vertex快速
+52|A|c|0.042|官逆
+52|A|c|0.083|pg·pg抗截断
+52|C|c|0.05|vertex快速
+52|C|c|0.083|pg
+52|N|c|0.025|vertex快速
+52|N|c|0.083|pg
+52|H|c|0.025|vertex快速·pg测试
+52|H|c|0.083|pg
+52|O|c|0.117|Kiro2 opus
+52|O|c|0.15|aws测opus
+52|O|c|0.2|Q opus
+52|S|c|0.283|薄甲逆opus
+52|S|c|0.3|CP·kiro正
+53|P|c|0.05|APP preview
+52|P|c|0.08|PG-2 preview
+53|F|c|0.03|PG-3·PG-2
+53|F|c|0.04|APP
+53|A|c|0.06|APP
+53|A|c|0.08|官逆·PG-2·PG-4
+53|C|c|0.06|APP
+53|C|c|0.12|E·P
+53|N|c|0.06|APP
+53|N|c|0.08|PG-4
+53|H|c|0.04|APP
+53|H|c|0.05|PG-2·PG-3
+53|O|c|0.25|Kiro速刷opus
+53|O|c|0.35|Kiro opus
+53|S|c|0.25|Kiro速刷opus-5-5
+53|S|c|0.35|Kiro opus-5-5
+53|I2|g|0.05|生图超分
+53|I25|g|0.05|生图超分
+53|I25|g|0.22|生图原生4K
+53|I26|g|0.05|生图超分
+53|I26|g|0.22|生图原生4K
+54|P|c|0.08|AAA preview
+54|P|c|0.12|忘忧preview
+54|F|c|0.02|特价
+54|F|c|0.04|特价2
+54|F|c|0.08|忘忧-抗截断
+54|A|c|0.06|官逆
+54|A|c|0.1|vertex快速
+54|A|c|0.16|pg·无忧·pg抗截断
+54|C|c|0.06|官逆
+54|C|c|0.1|vertex快速
+54|C|c|0.24|忘忧抗截·pg2高思考
+54|N|c|0.06|官逆
+54|N|c|0.12|pg·限时
+54|N|c|0.16|pg抗截·pg2高度思考
+54|H|c|0.04|特价固定时间
+54|H|c|0.08|限时
+54|H|c|0.1|忘忧·忘忧抗截
+54|O|c|0.12|奶茶opus
+54|O|c|0.18|糖果opus
+54|S|c|0.16|奶茶opus-5-5
+54|S|c|0.24|咖啡opus-5-5
+54|I25|g|0.12|2.5
+54|I26|g|0.12|2.6
+55|P|c|0.06|裸模型preview
+55|P|c|0.09|P preview
+55|F|c|0.03|裸模型
+55|F|c|0.04|P
+55|F|c|0.045|ais·G
+55|A|c|0.08|裸模型
+55|A|c|0.18|X·E·P
+55|C|c|0.08|裸模型
+55|C|c|0.18|X·E
+55|N|c|0.08|裸模型
+55|N|c|0.15|X
+55|H|c|0.06|P
+55|H|c|0.08|裸模型·X
+55|O|c|0.1|逆sonnet
+55|O|c|0.3|K opus
+55|S|c|0.3|K opus-5-5
+55|I2|g|0.08|gpt-image-2
+55|I2|g|0.1|备2
+55|I25|g|0.08|flare·sunburst
+55|I26|g|0.08|flare·sunburst
+56|P|c|0.035|千岛-B ANT preview
+56|P|c|0.05|官逆preview
+56|F|c|0.028|官逆
+56|F|c|0.03|自营
+56|A|c|0.07|官逆
+56|A|c|0.09|ais逆·A Vertex逆
+56|C|c|0.13|A Vertex逆
+56|N|c|无|
+56|H|c|0.045|官逆
+56|H|c|0.05|自营
+56|O|c|0.2|kiro2 opus
+56|O|c|0.2|小岛sonnet-1m
+56|S|c|0.2|kiro2 opus-5-5
+56|S|c|0.7|千岛-AWS opus-5-5
+56|D|c|0.05|千岛
+56|I25|g|0.1|千岛-绘图
+57|P|c|0.055|松饼preview
+57|P|c|0.13|国王饼preview
+57|F|c|0.03|松饼
+57|F|c|0.035|曲奇
+57|F|c|0.05|国王饼
+57|A|c|0.055|松饼
+57|A|c|0.14|曲奇
+57|A|c|0.3|国王饼
+57|C|c|0.18|裸模型
+57|N|c|0.14|裸模型
+57|N|c|0.18|国王饼
+57|H|c|0.035|曲奇
+57|H|c|0.13|裸模型
+57|O|m|按量|奶油可颂sonnet·树莓费南雪opus
+57|S|m|按量|树莓费南雪opus-5-5
+57|I2|g|0.08|按次
+57|I25|g|0.08|flare·sunburst
+58|P|c|0.03|逆preview
+58|P|c|0.06|ent preview
+58|F|c|0.01|逆
+58|F|c|0.02|ais
+58|A|c|0.04|逆
+58|A|c|0.07|ent
+58|C|c|0.04|逆
+58|C|c|0.09|ent
+58|N|c|0.04|逆
+58|N|c|0.07|ent
+58|H|c|0.015|逆
+58|H|c|0.02|ais
+58|O|c|0.16|kiro opus
+58|O|c|0.2|aws opus
+58|S|c|0.16|kiro opus-5-5
+58|D|c|0.03|deepseek-v4-pro
+58|I25|g|0.03|flare·sunburst
+58|I26|g|0.03|flare·sunburst
+59|P|c|0.054|官逆gemini-3.1-pro
+59|P|c|0.09|ais
+59|F|c|0.028|ais
+59|F|c|0.03|官逆
+59|F|c|0.045|agy
+59|A|c|0.09|官逆
+59|A|c|0.15|ep
+59|A|c|0.16|ais
+59|C|c|0.08|ep特惠
+59|C|c|0.09|官逆
+59|C|c|0.16|裸模型
+59|N|c|0.08|ep特惠
+59|N|c|0.09|官逆
+59|N|c|0.16|ais·裸模型
+59|H|c|0.04|ais
+59|H|c|0.045|官逆
+59|H|c|0.05|agy
+59|O|c|0.06|自研opus-4.6·sonnet-4.6
+59|O|c|0.4|Kiro
+59|S|c|0.06|自研opus-5·sonnet-5
+59|S|c|0.4|Kiro
+59|D|c|0.075|p/v4-pro-0813
+59|I2|g|0.008|福利gpt-image-2
+59|I2|g|0.04|1.5k
+59|I25|g|0.008|福利
+59|I25|g|0.08|flare·sunburst
+59|I26|g|0.008|福利
+59|I26|g|0.08|flare
+60|P|c|0.05|次preview·preview-thinking
+60|F|c|0.03|次
+60|A|c|0.08|次
+60|A|m|4/20|裸模型
+60|C|c|0.15|次
+60|C|m|4/20|裸模型
+60|N|c|0.06|次
+60|N|m|3/15|裸模型
+60|H|c|0.05|次
+60|H|m|1.5/7.5|裸模型
+60|O|c|0.06|限时sonnet
+60|O|c|0.1|限时opus
+60|O|c|0.2|次opus
+60|S|c|0.1|限时opus-5-5
+60|S|c|0.2|次opus-5-5
+60|D|c|0.015|次v4-pro
+60|I2|g|0.15|gpt-image-2
+60|I25|g|0.2|gpt-image-2.5
+60|I26|g|0.2|2.6
+61|P|c|无|
+61|F|c|0.02|刺梨ais逆
+61|F|c|0.03|刺梨·山楂
+61|F|c|0.035|测试2抗截断
+61|A|c|0.07|脆柿官逆
+61|A|c|0.11|刺梨ais逆
+61|A|c|0.12|测试1ver逆·测试2抗截
+61|C|c|0.07|脆柿官逆
+61|C|c|0.12|测试1ver逆
+61|N|c|0.12|测试1·测试2抗截
+61|N|c|0.14|车厘子·枸杞·鲜奶椰椰
+61|H|c|0.06|脆柿官逆·测试2抗截
+61|H|c|0.07|测试1ver逆
+61|O|c|0.1|荔枝-br opus
+61|O|c|0.16|桃子kiro opus
+61|O|c|0.24|无花果kiro opus
+61|O|m|9/45|树莓ccmax
+61|S|c|0.24|无花果kiro opus-5-5
+61|D|c|0.04|杨梅三方正向
+61|I2|g|0.12|蛋黄逆
+61|I26|g|0.1|蛋黄逆
+62|P|c|0.06|黑边牧·金边牧
+62|F|c|0.02|黑边牧防截断
+62|F|c|0.035|金边牧
+62|A|c|0.1|黑边牧防截断
+62|C|c|0.06|金边牧官逆
+62|N|c|0.1|黑边牧防截断
+62|H|c|0.03|黑边牧防截断
+62|O|c|0.18|金贵宾K opus
+62|O|c|0.6|金贵宾官计次
+62|S|c|0.18|金贵宾K opus-5-5
+62|S|c|1|金贵宾AWS
+62|D|m|12/24|deepseek-v4-pro
+62|I2|g|0.1|计次
+62|I25|g|0.1|计次
+62|I26|g|0.1|计次
+63|P|c|0.065|抗截AS·AS
+63|F|c|0.0325|不明
+63|F|c|0.039|AS·抗截AS
+63|A|c|0.026|抗截不明
+63|A|c|0.078|不明
+63|A|c|0.104|抗截AS·AS
+63|C|c|0.078|不明
+63|C|c|0.13|企业·Ver逆
+63|N|c|0.065|不明
+63|N|c|0.13|抗截AS·AS·企业
+63|H|c|0.013|抗截不明
+63|H|c|0.078|不明·企业·AS
+63|O|c|0.156|混opus-4-6
+63|O|c|0.26|本体推荐K·逻辑加强K·情感加浓K sonnet
+63|O|c|0.325|三组K opus
+63|S|c|0.156|混opus-5-5
+63|S|c|0.325|三组K opus-5
+63|D|c|0.039|0.03次v4-pro
+63|I2|g|0.039|特价
+63|I25|g|0.039|特价
+63|I25|g|0.26|企业4K
+64|P|c|0.03|龙舌兰
+64|P|c|0.06|鸢尾花
+64|F|c|0.03|鸢尾花
+64|F|c|0.12|薰衣草
+64|A|c|0.09|鸢尾花
+64|A|c|0.24|薰衣草
+64|C|c|0.12|鸢尾花
+64|C|c|0.24|薰衣草
+64|N|c|0.12|鸢尾花
+64|N|c|0.24|薰衣草
+64|H|c|0.06|龙舌兰
+64|H|c|0.09|鸢尾花
+64|O|c|0.18|百香果+ opus
+64|O|c|0.24|覆盆子opus
+64|S|c|0.18|百香果+ opus-5.5
+64|S|c|0.24|覆盆子opus-5-5
+64|D|c|0.03|蝶恋花
+65|F|c|0.02|ASP·抗截断ASP
+65|A|c|0.2|抗截断
+65|C|c|0.45|抗截断·裸模型
+65|N|c|0.1|抗截断·裸模型
+65|H|c|0.038|抗截断·裸模型
+65|D|c|0|DeepSeek-V4-Pro
+65|I2|g|0.1|gpt-image-2
+65|I25|g|0.1|2.5·flare·sunburst
+65|I26|g|0.1|2.6·flare·sunburst
+66|F|c|0.01|抗截断thinking
+66|P|c|0.02|抗截断preview-thinking
+66|A|c|0.04|抗截断low-thinking
+66|A|m|2/13|抗截断low按量
+66|C|c|0.05|抗截断low-thinking
+66|C|m|4/18|抗截断low按量
+66|N|c|0.04|抗截断low-thinking
+66|N|m|0.7/4|抗截断low按量
+66|H|c|0.035|抗截断low-thinking
+66|H|m|0.5/2|抗截断low按量
+67|P|c|0.04|官逆·8折Express
+67|F|c|0.03|裸模型
+67|A|c|0.048|8折Express
+67|A|c|0.05|官逆
+67|C|c|0.056|官逆·8折Express
+67|N|c|0.1|ep
+67|H|c|0.04|pg
+67|O|c|0.14|逆-kiro
+67|O|c|0.3|限时纯AWS
+67|S|c|0.14|逆-kiro
+67|S|c|0.3|限时纯AWS
+67|I2|g|0.08|逆
+67|I25|g|0.1|逆
+67|I26|g|0.1|N-2.6
+68|P|c|0.06|波喵preview
+68|F|c|0.02|特价
+68|F|c|0.04|bo++抗截断pro·波喵
+68|A|c|0.08|vertex快速
+68|A|c|0.12|波喵e·p
+68|A|c|0.16|波喵p抗截断
+68|C|c|0.08|vertex快速
+68|C|c|0.12|波喵e
+68|N|c|0.12|波喵e
+68|N|c|0.14|蛋糕
+68|H|c|0.08|波喵e
+68|H|c|0.1|波喵抗截断
+68|O|c|0.12|k克opus
+68|O|c|0.24|cu opus
+68|S|c|0.12|k克opus-5-5
+68|S|c|0.24|cu opus-5-5
+69|P|c|0.032|官逆
+69|F|m|按量|裸模型
+69|A|c|0.02|官逆high·low
+69|C|c|0.02|官逆high·low
+69|N|c|0.02|官逆high·low
+69|O|c|0.03|kiro按次
+69|S|c|0.03|kiro按次
+69|I2|g|0.02|gpt-image-2
+69|I25|g|0.02|2.5·sunburst
+69|I26|g|0.03|2.6-sunburst
+70|P|c|0.05|裸模型按次
+70|F|c|0.018|裸模型按次
+70|A|c|0.09|福利抗截断
+70|A|c|0.12|裸模型按次
+70|C|c|0.19|vt抗截断
+70|N|c|0.07|裸模型按次
+70|N|c|0.08|福利抗截断
+70|H|c|0.025|裸模型按次
+70|H|c|0.03|福利抗截断
+70|O|c|0.065|按次sonnet
+70|O|c|0.099|按次opus
+70|S|c|0.065|按次haiku
+70|S|c|0.115|按次sonnet
+70|S|c|0.182|按次opus
+71|P|c|0.04|aspg活动
+71|F|c|0.025|aspg·aspg抗截断
+71|A|c|0.08|aspg活动·aspg抗截断
+71|C|c|0.08|aspg活动
+71|N|c|0.08|aspg活动·aspg抗截断
+71|H|c|0.03|aspg·aspg抗截断
+72|P|c|0.0005|天玑preview
+72|P|c|0.05|玉衡preview
+72|F|c|0.02|活动天枢
+72|F|c|0.028|天玑·天枢
+72|A|c|0.1|玉衡
+72|N|c|0.1|活动天枢
+72|H|m|按量|天玑·开阳·玉衡
+72|O|c|0.0035|水星AWS opus
+72|O|c|0.08|天狼星sonnet
+72|I25|g|0.1|生图
+72|I26|g|0.12|生图
+73|P|c|0.025|ais2 preview
+73|P|c|0.04|官逆preview
+73|F|c|0.02|官逆·ais抗截断
+73|F|c|0.025|ais1·ais次2
+73|A|c|0.05|ais2
+73|A|c|0.06|官逆
+73|A|c|0.08|ais1·argon-count
+73|C|c|0.12|ep2
+73|C|c|0.14|Vt逆
+73|N|c|0.05|ais2
+73|N|c|0.09|ais1·neon-count
+73|N|c|0.12|ag抗截断·抗截断anti次
+73|H|c|0.02|ais2·ais抗截断
+73|H|c|0.045|官逆
+73|H|c|0.05|ag抗截断·抗截断anti次
+73|O|c|0.3|kiro次
+73|O|m|3/15|opus-4-6
+73|S|c|0.3|kiro次
+73|S|m|2.4/12|opus-5-5
+73|D|m|1.35/4.05|deepseek-v4-pro
+73|I2|g|0.01|gpt-image-2
+73|I25|g|0.01|flare·sunburst
+73|I26|g|0.01|flare·sunburst
+74|P|c|0.08|preview-request
+74|F|c|0.01|外接·web
+74|F|c|0.018|flash-request
+74|A|c|0.02|argon-web
+74|A|c|0.06|argon-request
+74|A|c|0.08|ep1·ep2
+74|C|c|0.03|carbon-web
+74|N|c|0.015|neon-web
+74|N|c|0.07|neon-request
+74|H|c|0.01|外接·web
+74|H|c|0.02|hydrogen-request
+74|O|m|0.5/2.5|opus-4-6
+74|S|m|0.2/1|sonnet-5-5
+74|D|c|0.05|deepseek-v4-pro
+74|I25|g|0.015|gpt-image-2.5
+75|P|c|0.02|抗截断A
+74|P|c|0.05|C·抗截断C
+75|F|c|0.01|抗截断A
+75|F|c|0.03|抗截断C·C
+75|A|c|0.02|抗截断A
+75|A|c|0.08|C·抗截断C
+75|C|c|0.1|D·抗截断D
+75|N|c|0.02|抗截断A
+75|N|c|0.1|D·抗截断D
+75|H|c|0.01|抗截断A
+75|H|c|0.05|C·抗截断C
+75|O|c|0.17|E·N·C sonnet
+75|O|c|0.24|opus-4-6
+75|O|c|0.3|WK1 opus
+75|S|c|0.016|awsq sonnet-5-5
+75|S|c|0.03|awsq opus-5-5
+75|S|c|0.24|opus-5-5
+75|I2|g|0.02|gpt-image-2
+75|I25|g|0.08|2.5·flare·sunburst
+76|P|c|0.008|kjd·pt
+76|F|c|0.009|dj残血
+76|F|c|0.018|kjd·pt
+76|A|c|0.05|kjd·pt
+76|N|c|0.03|kjd·pt网页
+76|N|c|0.09|kjd·pt
+76|H|c|0.015|kjd·pt网页
+76|H|c|0.02|kjd·pt
+76|D|c|0.012|gaosu
+77|F|c|0.02|Gemini 3.8 Flash
+77|A|c|0.08|Gemini 4 A
+77|C|c|0.1|Gemini 4 C
+77|N|c|0.04|Gemini 4 N
+77|S|c|0.08|Claude Opus 5.5
+78|P|c|0.04|按次0.04
+77|P|c|0.05|按次0.05
+78|F|c|0.03|按次0.03
+78|A|c|按次|按次E·E正·E特
+78|C|c|按次|按次E·E正·E特
+78|N|c|按次|按次E·E正·E特
+78|H|c|按次|按次E·抗截断
+78|O|c|0.05|kiro sonnet
+78|O|c|0.08|kiro opus
+78|S|c|0.05|kiro sonnet-5-5
+78|S|c|0.08|kiro opus-5-5
+79|P|c|0.045|AIS次
+78|P|c|0.09|供3 AIS
+79|F|c|0.012|供2官逆
+79|F|c|0.02|供2AIS·AIS次
+79|A|c|0.08|AIS次
+79|A|c|0.09|供2 enterprise
+79|A|c|0.1|供1抗截断
+79|C|c|0.09|AIS次·供2
+79|C|c|0.15|供3 AIS
+79|N|c|0.08|AIS次
+79|H|c|0.001|web次
+79|H|c|0.03|AIS次
+79|O|c|0.135|Kiro sonnet
+79|O|c|0.225|Kiro opus
+79|O|c|0.6|三方1
+79|S|c|0.135|Kiro sonnet-5-5
+79|S|c|0.225|Kiro opus-5-5
+79|D|m|1.48/4.44|官5量0813
+79|I2|g|0.02|gpt-image-2
+79|I2|g|0.05|4k
+79|I25|g|0.02|gpt-image-2.5
+80|P|c|0.05|钢琴曲按次2
+80|P|c|0.06|云贝母as逆
+80|P|c|0.065|钢琴曲·临江仙
+80|F|c|0.03|玉生烟抗截·as·广寒宫
+80|F|c|0.035|爱琴海As逆2·殿前春ais
+80|A|c|0.11|钢琴曲按次
+80|A|c|0.15|日星轨as逆·帐中香as逆
+80|A|c|0.16|钢琴曲ais·兰亭序Vertex
+80|C|c|0.14|东京雪ep carbon
+80|C|c|0.17|广寒宫
+80|N|c|0.1|临江仙按次
+80|H|c|0.04|临江仙按次
+80|H|c|0.045|春日宴
+80|H|c|0.05|洛神赋as
+80|O|c|0.3|爱琴海Ab逆 opus
+80|O|c|0.5|无名曲AWSB opus
+80|O|m|9.5/47.5|无名曲ccmax
+80|S|m|7.6/38|无名曲ccmax
+80|I2|g|0.11|鲛人镜
+80|I25|g|0.11|鲛人镜2.5·flare
+80|I26|g|0.18|鲛人镜2.6·flare·sunburst
+81|P|c|0.03|ais·ais抗截断
+81|F|c|0.015|备用弱甲·ais弱甲·ais·ais抗截断
+81|A|c|0.07|ais·ais弱甲·ais抗截断
+81|A|c|0.08|备用enter·弱甲enter·enterprise-search
+81|C|c|0|福利·ais弱甲
+81|C|c|0.105|1ente
+81|N|c|0.08|ais
+81|N|c|0.1|1ente
+81|H|c|0.035|备用弱甲
+81|H|c|0.11|u-gemini-4-hydrogen
+81|O|c|0.06|k-opus按次
+81|O|c|0.2|claude-opus-4.6·4.8
+81|S|c|0.06|k-opus-5-5按次
+81|S|c|0.3|claude-opus-5.5
+81|D|m|0.027/0.04|deepseek-v4-pro
+81|I25|g|0.1|2.5-sunburst
+82|P|c|0.045|官逆gemini-3.1
+82|F|c|0.02|抗截断·满血Ais
+82|F|c|0.025|官逆
+82|A|c|0.08|官逆·满血Ais
+82|A|c|0.13|Vt逆
+82|C|c|0.08|官逆·满血Ais
+82|C|c|0.14|企业
+82|N|c|0.08|官逆·满血Ais·抗截断
+82|N|c|0.14|企业
+82|H|c|0.02|抗截断·满血Ais
+82|H|c|0.045|官逆
+82|O|c|0.08|Kiro opus-4-6
+82|S|c|0.08|Kiro sonnet-5-5
+82|S|c|0.1|Kiro opus-5-5
+82|D|m|9/27|deepseek-v4-pro
+82|I2|g|0.15|gpt-image-2
+82|I25|g|0.15|2.5·sunburst
+82|I26|g|0.15|2.6
+83|P|c|0.06|preview-c
+82|P|c|0.06|预览
+83|F|c|0|公益
+83|F|c|0.01|裸模型
+83|F|c|0.035|防截断
+83|A|c|0.025|裸模型
+83|A|c|0.09|防截断
+83|C|c|无|
+83|N|c|0.035|裸模型
+83|N|c|0.09|防截断
+83|H|c|0.015|裸模型
+83|H|c|0.045|xhigh防截断
+84|P|c|0.01|逆向3.1-pro
+84|P|c|0.05|官逆preview
+84|F|c|0.01|限时特价纯血次·抗截断
+84|F|c|0.02|官逆·混合次·抗截断ais
+84|A|c|0.05|官逆
+84|A|c|0.08|ais·抗截断ais·混合次
+84|C|c|0.05|官逆
+84|C|c|0.08|ais·抗截断ais
+84|N|c|0.025|官逆
+84|N|c|0.03|限时特价纯血次·抗截断
+84|H|c|0.025|官逆
+84|H|c|0.04|ais·抗截断ais
+84|O|c|0.15|高价稳定次kiro sonnet
+84|O|c|0.2|高价稳定次kiro opus
+84|S|c|0.2|高价稳定次kiro opus
+84|S|c|0.65|vertex haiku
+84|D|c|0.02|次v4-pro
+84|I2|g|0.01|特价
+84|I25|g|0.01|特价flare·sunburst
+84|I26|g|0.01|特价flare
+85|P|c|0.02|官逆low·medium·high
+85|F|c|0.008|官逆
+85|F|c|0.01|逆·aistudio
+85|F|c|0.028|抗截断An
+85|A|c|0.02|aistudio
+85|A|c|0.025|官逆
+85|A|c|0.09|argon-pg-抗截断
+85|C|c|0.02|aistudio
+85|C|c|0.025|官逆
+85|C|c|0.12|carbon-pg-抗截断
+85|N|c|0.02|aistudio
+85|N|c|0.025|官逆
+85|N|c|0.07|neon-pg-抗截断
+85|H|c|0.005|gli-4-hydrogen+
+85|H|c|0.008|官逆
+85|H|c|0.05|pg-抗截断
+85|O|c|0.04|kiro opus-4-6
+85|O|c|0.06|kiro sonnet-4-6
+85|S|c|0.04|kiro opus-5-5
+85|S|c|0.06|kiro sonnet-5-5
+85|D|c|0.008|deepseek-v4-pro
+85|I2|g|0.01|gpt-image-2
+85|I25|g|0.01|flare·sunburst
+85|I26|g|0.01|flare·sunburst
+86|P|m|2.68/16.08|preview按量
+86|F|m|1.5075/7.5375|3.8flash按量
+86|N|c|0.67|抗截断neon-hq
+86|O|c|0.335|sonnet-4-6
+86|O|c|1.675|opus-4-6
+86|S|m|13.4/67|opus-5-5
+86|D|c|0.067|v4-pro·抗截断
+87|P|c|0.035|官逆gemini-3.1-pro
+87|F|c|0.028|官逆
+87|F|c|0.038|as逆
+87|A|c|0.036|官逆
+87|C|c|0.036|官逆
+87|N|c|0.036|官逆high
+87|H|c|0.042|ais
+87|O|c|0.11|k-8k opus
+87|O|c|0.3|Awsb
+87|S|c|0.11|k-8k opus-5-5
+87|I2|g|0.05|gpt-image-2
+87|I25|g|0.05|gpt-image-2.5
+87|I26|g|0.05|gpt-image-2.6`;
+const KIND={c:"按次",m:"按量",g:"生图"};
+const rows=RAW.trim().split("\n").map(l=>{const [s,ms,k,price,ch]=l.split("|");return {s:+s,ms:(ms||"").split("/").map(x=>x.trim()).filter(Boolean),k:k||"c",p:price&&price!=="无"&&!/按量|按次/.test(price)?price:"",raw:price||"",ch:ch||""};});
+const data=[];
+rows.forEach(r=>{r.ms.forEach(m=>{data.push({s:r.s,m,k:r.k,p:r.p,raw:r.raw,ch:r.ch});});});
+const num=p=>{if(!p)return Infinity;const n=parseFloat(p.split("/")[0]);return isFinite(n)?n:Infinity;};
+const q=document.getElementById("q"),sortSel=document.getElementById("sort"),onlyLow=document.getElementById("onlyLow");
+const chips=document.getElementById("chips"),list=document.getElementById("list"),meta=document.getElementById("meta");
+let activeModel="all",activeKind="all";
+const modelNames=ORDER.slice();
+chips.innerHTML=['<button class="chip on" data-m="all">全部模型</button>'].concat(modelNames.map(m=>`<button class="chip" data-m="${m}">${MODELS[m].replace("Gemini ","")}</button>`)).join("");
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;activeModel=b.dataset.m;[...chips.children].forEach(c=>c.classList.toggle("on",c===b));render();});
+document.getElementById("kseg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;activeKind=b.dataset.k;[...e.currentTarget.children].forEach(c=>c.classList.toggle("on",c===b));render();});
+[q,sortSel,onlyLow].forEach(el=>el.addEventListener("input",render));
+function fmt(p,k,raw){
+  if(!p) return raw&&raw!=="无" ? raw : "无";
+  if(k==="m"||p.includes("/")) return p.replace("/"," / ");
+  return p;
+}
+function render(){
+  const kw=q.value.trim().toLowerCase();
+  let pool=data.slice();
+  if(activeModel!=="all") pool=pool.filter(d=>d.m===activeModel);
+  if(activeKind!=="all") pool=pool.filter(d=>d.k===activeKind);
+  if(kw) pool=pool.filter(d=>{
+    const site=(SITES[d.s]||"").toLowerCase(), mn=MODELS[d.m].toLowerCase(), ch=(d.ch||"").toLowerCase();
+    return site.includes(kw)||mn.includes(kw)||ch.includes(kw)||d.mn===kw;
+  });
+  const groups={};
+  pool.forEach(d=>{(groups[d.m]=groups[d.m]||[]).push(d);});
+  const visible=ORDER.filter(m=>groups[m]);
+  const decorated=visible.map(m=>{
+    const arr=groups[m].slice().sort((a,b)=>num(a.p)-num(b.p));
+    const min=Math.min(...arr.map(a=>num(a.p)));
+    const sites=new Set(arr.map(a=>a.s)).size;
+    return {m,arr,min,sites};
+  });
+  const sortBy=sortSel.value;
+  decorated.sort((a,b)=>{
+    if(sortBy==="name")return MODELS[a.m].localeCompare(MODELS[b.m]);
+    if(sortBy==="sites")return b.sites-a.sites;
+    if(sortBy==="p_desc")return (b.min===Infinity?-1:b.min)-(a.min===Infinity?-1:a.min);
+    return (a.min===Infinity?1e18:a.min)-(b.min===Infinity?1e18:b.min);
+  });
+  let total=0;
+  list.innerHTML=decorated.map(g=>{
+    let arr=g.arr;
+    if(onlyLow.checked) arr=arr.filter(d=>num(d.p)===g.min);
+    total+=arr.length;
+    const nLow=g.arr.filter(d=>num(d.p)===g.min).length;
+    return `<section class="grp"><div class="gh"><h2>${MODELS[g.m]}</h2>
+      <div class="n"><span>${g.sites} 站 · ${g.arr.length} 条</span>${nLow>1?`<span class="badge">${nLow} 家同价</span>`:""}</div></div>
+      <div class="rows">${arr.map(d=>{
+        const low=num(d.p)===g.min&&d.p;
+        const isNil=!d.p;
+        return `<div class="row ${low?"low":""} ${isNil?"nil":""}">
+          <div class="s" title="${SITES[d.s]||""}">${SITES[d.s]||"?"}</div>
+          <div class="c">${d.ch||"—"}<s>${KIND[d.k]}</s></div>
+          <div class="p">${fmt(d.p,d.k,d.raw)}${d.p&&d.k==="c"?'<u>元</u>':d.p&&d.k==="g"?'<u>元/张</u>':""}</div>
+        </div>`;}).join("")}</div></section>`;
+  }).join("")||`<div class="empty">没有匹配的条目 —— 换个关键词试试，例如 gemini、4-argon、claude、生图</div>`;
+  const siteCount=new Set(pool.map(d=>d.s)).size;
+  meta.innerHTML=`<span><b>${decorated.length}</b> 个模型组</span><span><b>${total}</b> 条价格</span><span><b>${siteCount}</b> 个站点</span><span>口径：${activeKind==="all"?"全部":KIND[activeKind]}</span>`;
+}
+render();
+</script>
+</body>
+</html>
